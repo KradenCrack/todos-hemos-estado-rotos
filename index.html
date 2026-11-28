@@ -94,6 +94,59 @@
   footer .hand{font-size:1.8rem;line-height:1.3}
   footer .caps{margin-top:2rem;color:var(--soft);font-size:.65rem}
 
+  /* ---------- formulario de petición ---------- */
+  .papel{width:min(100%,480px);margin:2.2rem auto 0;background:#fff;border-radius:6px;padding:22px 20px 18px;text-align:left;
+    box-shadow:0 10px 30px #0000001a,0 0 0 1px #0000000d;transform-origin:50% 100%}
+  .papel textarea{width:100%;border:0;outline:0;resize:none;font:500 1.55rem/1.35 "Caveat",cursive;color:var(--ink);background:
+    repeating-linear-gradient(transparent 0 2.05rem,#3a7bd522 2.05rem calc(2.05rem + 1px));min-height:8.4rem}
+  .fila{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .colores{display:flex;gap:8px}
+  .colores button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0002;cursor:pointer;transition:transform .2s}
+  .colores button.sel{transform:scale(1.2);box-shadow:0 0 0 2px var(--ink)}
+  .cuenta{font-size:.75rem;color:var(--soft)}
+  .priv{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:.95rem;cursor:pointer;line-height:1.35}
+  .priv input{width:20px;height:20px;margin-top:1px;accent-color:var(--ink);flex:none}
+  .enviar{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:40px;background:var(--ink);color:#fff;
+    font:600 .85rem "Josefin Sans",sans-serif;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:transform .15s,opacity .2s}
+  .enviar:active{transform:scale(.97)}
+  .enviar:disabled{opacity:.5;cursor:default}
+  .msg{min-height:1.4em;margin-top:10px;text-align:center;font-size:.95rem;color:var(--rojo)}
+  .msg.ok{color:var(--verde)}
+  .papel.doblar{animation:doblar .55s cubic-bezier(.6,0,.8,.4) forwards}
+  @keyframes doblar{60%{transform:scale(.55,.35) rotate(-6deg);opacity:1}100%{transform:scale(.1,.05) rotate(-20deg);opacity:0}}
+
+  /* ---------- pizarra ---------- */
+  .pizarra-sec{min-height:auto;padding-top:6vh}
+  .board{width:min(100%,980px);margin:1.6rem auto 0;min-height:340px;padding:26px 20px;border-radius:10px;position:relative;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 16px;align-items:start;
+    background-color:#c8995f;
+    background-image:radial-gradient(#a8743d 1px,transparent 1.4px),radial-gradient(#e0b47c 1px,transparent 1.4px);
+    background-size:7px 7px,11px 11px;background-position:0 0,3px 5px;
+    border:14px solid #7a5230;box-shadow:inset 0 0 30px #0000004d,0 14px 40px #0000002e}
+  .vacio{grid-column:1/-1;align-self:center;font-size:1.7rem;color:#fff;text-shadow:0 1px 3px #0005;padding:60px 0}
+  .nota{position:relative;padding:24px 13px 12px;min-height:118px;text-align:left;font:500 1.28rem/1.18 "Caveat",cursive;color:#2a2622;
+    box-shadow:0 7px 12px #00000038;transform:rotate(var(--rot,0deg));overflow-wrap:anywhere}
+  .nota::before{content:"";position:absolute;top:-9px;left:50%;width:58px;height:20px;transform:translateX(-50%) rotate(var(--tape,-3deg));
+    background:#ffffffb0;box-shadow:0 1px 2px #0002}
+  .nota time{display:block;margin-top:8px;font:400 .62rem "Josefin Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#0007}
+  .nota.c-rojo{background:#ffd3cd}.nota.c-naranja{background:#ffe2c2}.nota.c-amarillo{background:#fff3ae}
+  .nota.c-verde{background:#d5f1da}.nota.c-azul{background:#d4e5fb}.nota.c-morado{background:#e7dbf8}
+  .nota.nueva{animation:pegar .7s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes pegar{from{transform:scale(.2) rotate(25deg);opacity:0}to{transform:rotate(var(--rot,0deg));opacity:1}}
+  #mas{margin-top:1.6rem}
+
+  /* ---------- avión y abrazo ---------- */
+  .avion{position:fixed;left:0;top:0;width:92px;z-index:60;pointer-events:none;filter:drop-shadow(0 8px 10px #0003)}
+  .abrazo{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:6vw;
+    background:#1d1b1acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .5s both}
+  .abrazo[hidden]{display:none}
+  .abrazo-card{text-align:center;animation:llegar 1s cubic-bezier(.2,.8,.2,1) both}
+  .abrazo img{width:min(72vw,340px);border-radius:22px;box-shadow:0 0 0 6px #ffffff14,0 0 90px #f5c93580}
+  .abrazo p{margin-top:1.2rem;color:#fff;font-size:1.9rem;line-height:1.2}
+  .abrazo.salir{animation:fadeout .6s forwards}
+  @keyframes llegar{from{transform:scale(.85) translateY(20px);opacity:0}}
+  @keyframes fadeout{to{opacity:0}}
+
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.r,.hero h1 span,.hero .caps,.hero .sub,.scroll{opacity:1;transform:none}}
 </style>
 </head>
@@ -173,6 +226,35 @@
   </p>
 </section>
 
+<!-- 7. Dejar una petición -->
+<section id="orar">
+  <p class="caps r" style="color:var(--soft)">pizarra de oración</p>
+  <h2 class="serif r d1" style="margin-top:1.2rem">Déjale tu petición<br>a <em>Jesús</em></h2>
+  <p class="big r d2">Escribe lo que cargas. No pedimos tu nombre: nadie sabrá que fuiste tú.</p>
+  <form id="f" class="papel r d3" autocomplete="off">
+    <textarea id="t" maxlength="280" rows="4" placeholder="Jesús, te pido por…" required></textarea>
+    <div class="fila"><div class="colores" id="cols" aria-label="color del papelito"></div><span id="cuenta" class="cuenta">0/280</span></div>
+    <label class="priv"><input type="checkbox" id="p"><span><b>Solo para Jesús</b> · no se mostrará en la pizarra</span></label>
+    <button id="enviar" class="enviar" type="submit">Enviar mi petición</button>
+    <p id="msg" class="msg" role="status"></p>
+  </form>
+</section>
+
+<!-- 8. La pizarra -->
+<section id="pizarra" class="pizarra-sec">
+  <h2 class="serif r">Lo que hemos puesto<br>en <em>sus manos</em></h2>
+  <div id="board" class="board"><p class="vacio hand" id="vacio">Aquí irán llegando los papelitos ♥</p></div>
+  <button id="mas" class="clear" hidden>ver más</button>
+</section>
+
+<div id="abrazo" class="abrazo" hidden>
+  <div class="abrazo-card">
+    <img src="img/jesus.jpg" alt="Jesús recibiendo tu petición con cariño">
+    <p class="hand">Jesús ya tiene tu petición<br>en su corazón ♥</p>
+  </div>
+</div>
+<img id="avion" class="avion" src="img/avion.png" alt="" hidden>
+
 <footer>
   <span class="heart r" aria-hidden="true">♥</span>
   <p class="hand r d1" style="margin-top:1rem">No estás sol@.<br>Alguien oró por ti antes de pegar este papel.</p>
@@ -220,6 +302,135 @@ function wax(a,b){
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); last = pos(e); wax(last,last); if(!drew){drew=true;hint.style.opacity=0;} });
 cv.addEventListener('pointermove', e => { if(!last) return; const p = pos(e); wax(last,p); last = p; });
 ['pointerup','pointercancel','pointerleave'].forEach(t => cv.addEventListener(t, () => last = null));
+</script>
+
+<script>
+// ================= Pizarra de oración (Supabase) =================
+// La "anon key" es pública a propósito: la seguridad está en las reglas de la base de datos (db/esquema.sql).
+const SB_URL = 'https://rxbagtddyrxjknwswxnc.supabase.co';
+const SB_KEY = 'sb_publishable_eEb0L8vPC-oa9uEpzKuPOg_BmaC6pki';
+const API = SB_URL + '/rest/v1/peticiones';
+const H = { apikey: SB_KEY };
+
+const MALAS = new RegExp('(^|[^a-záéíóúñü])(put[ao]s?|pendej|verga|mierda|cabr[oó]n|culer|chinga|coñ|maric|joto|perra|zorra|idiot|est[uú]pid|imb[eé]cil|ctm|csm|conchetu|malparid|hijueput|hdp|pinche|porn|nazi|gonorrea|mamaguev|cagar|follar|polla|tetas|pito|vergas|https?|www)', 'i');
+const COLORES = { rojo:'#e0483e', naranja:'#f29a2e', amarillo:'#f5c935', verde:'#4fa36b', azul:'#3a7bd5', morado:'#8a5cc7' };
+
+const f = document.getElementById('f'), t = document.getElementById('t'), p = document.getElementById('p');
+const msg = document.getElementById('msg'), btn = document.getElementById('enviar'), cuenta = document.getElementById('cuenta');
+const board = document.getElementById('board'), vacio = document.getElementById('vacio'), mas = document.getElementById('mas');
+const abrazo = document.getElementById('abrazo'), avion = document.getElementById('avion');
+let colorSel = 'amarillo', maxId = 0, minId = Infinity;
+
+// colores del papelito
+const cols = document.getElementById('cols');
+Object.entries(COLORES).forEach(([nombre, hex]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.style.background = hex; b.setAttribute('aria-label', nombre);
+  if (nombre === colorSel) b.classList.add('sel');
+  b.onclick = () => { colorSel = nombre; cols.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
+  cols.appendChild(b);
+});
+t.addEventListener('input', () => { cuenta.textContent = t.value.length + '/280'; msg.textContent = ''; });
+
+// ----- pizarra -----
+function hace(fecha) {
+  const s = (Date.now() - new Date(fecha)) / 1000;
+  if (s < 60) return 'hace un momento';
+  if (s < 3600) return 'hace ' + Math.floor(s / 60) + ' min';
+  if (s < 86400) return 'hace ' + Math.floor(s / 3600) + ' h';
+  const d = Math.floor(s / 86400); return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+}
+function nota(r, nueva) {
+  const el = document.createElement('article');
+  el.className = 'nota c-' + (COLORES[r.color] ? r.color : 'amarillo') + (nueva ? ' nueva' : '');
+  el.style.setProperty('--rot', ((r.id * 37) % 9 - 4) + 'deg');
+  el.style.setProperty('--tape', ((r.id * 13) % 11 - 5) + 'deg');
+  const tx = document.createElement('p'); tx.textContent = r.texto;
+  const tm = document.createElement('time'); tm.textContent = hace(r.created_at);
+  el.append(tx, tm); return el;
+}
+async function traer(query) {
+  const r = await fetch(API + '?select=id,texto,color,created_at&order=id.desc&' + query, { headers: H });
+  if (!r.ok) throw new Error('pizarra'); return r.json();
+}
+async function cargar() {
+  try {
+    const filas = await traer('limit=48');
+    filas.forEach(r => board.appendChild(nota(r)));
+    if (filas.length) { vacio.remove(); maxId = filas[0].id; minId = filas[filas.length - 1].id; }
+    mas.hidden = filas.length < 48;
+  } catch (e) { vacio.textContent = 'La pizarra no cargó, intenta más tarde ♥'; }
+}
+async function nuevas(destacar) {
+  try {
+    const filas = await traer('id=gt.' + maxId + '&limit=30');
+    if (!filas.length) return;
+    vacio.isConnected && vacio.remove();
+    filas.reverse().forEach(r => board.prepend(nota(r, destacar)));
+    maxId = Math.max(maxId, ...filas.map(r => r.id));
+    if (minId === Infinity) minId = Math.min(...filas.map(r => r.id));
+  } catch (e) {}
+}
+mas.onclick = async () => {
+  const filas = await traer('id=lt.' + minId + '&limit=48').catch(() => []);
+  filas.forEach(r => board.appendChild(nota(r)));
+  if (filas.length) minId = filas[filas.length - 1].id;
+  mas.hidden = filas.length < 48;
+};
+cargar();
+setInterval(() => nuevas(true), 20000);
+
+// ----- enviar -----
+const espera = ms => new Promise(r => setTimeout(r, ms));
+async function volarAvion() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.getElementById('pizarra').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  await espera(750);
+  const b = board.getBoundingClientRect(), W = innerWidth, Hh = innerHeight;
+  const fx = b.left + 60, fy = Math.max(b.top + 60, 80);
+  avion.hidden = false;
+  await avion.animate([
+    { transform: `translate(${W + 40}px, ${Hh * .8}px) scaleX(-1) rotate(-20deg) scale(.7)` },
+    { transform: `translate(${W * .55}px, ${Hh * .2}px) scaleX(-1) rotate(-5deg) scale(1)`, offset: .45 },
+    { transform: `translate(${(W * .55 + fx) / 2}px, ${fy * .7}px) scaleX(-1) rotate(15deg) scale(.85)`, offset: .72 },
+    { transform: `translate(${fx}px, ${fy}px) scaleX(-1) rotate(35deg) scale(.5)`, opacity: 1, offset: .95 },
+    { transform: `translate(${fx}px, ${fy}px) scaleX(-1) rotate(35deg) scale(.3)`, opacity: 0 }
+  ], { duration: 1900, easing: 'ease-in-out' }).finished;
+  avion.hidden = true;
+}
+async function mostrarAbrazo() {
+  abrazo.hidden = false; abrazo.classList.remove('salir');
+  await Promise.race([espera(3200), new Promise(r => abrazo.addEventListener('click', r, { once: true }))]);
+  abrazo.classList.add('salir'); await espera(600); abrazo.hidden = true;
+}
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const texto = t.value.trim().replace(/\s+/g, ' ');
+  if (texto.length < 2) { msg.textContent = 'Escribe un poquito más ♥'; return; }
+  if (MALAS.test(texto.toLowerCase())) { msg.textContent = 'Ese texto no se puede publicar. Escríbelo con cariño ♥'; return; }
+  const ultima = +localStorage.getItem('ultimaPeticion') || 0;
+  if (Date.now() - ultima < 30000) { msg.textContent = 'Espera unos segundos antes de enviar otra ♥'; return; }
+
+  btn.disabled = true; msg.className = 'msg'; msg.textContent = '';
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ texto, color: colorSel, privado: p.checked }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || 'No se pudo enviar'); }
+  } catch (err) {
+    msg.textContent = /no se puede|muchas|poquito/i.test(err.message) ? err.message : 'No se pudo enviar, revisa tu internet e intenta otra vez';
+    btn.disabled = false; return;
+  }
+  localStorage.setItem('ultimaPeticion', Date.now());
+  const privada = p.checked;
+  f.classList.add('doblar');
+  await espera(500);
+  await volarAvion();
+  await mostrarAbrazo();
+  if (!privada) await nuevas(true);
+  f.reset(); cuenta.textContent = '0/280'; f.classList.remove('doblar'); btn.disabled = false;
+  msg.className = 'msg ok';
+  msg.textContent = privada ? 'Tu petición quedó solo entre tú y Jesús ♥' : 'Tu papelito ya está en la pizarra ♥';
+});
 </script>
 </body>
 </html>
