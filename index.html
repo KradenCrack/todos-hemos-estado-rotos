@@ -95,10 +95,26 @@
   footer .caps{margin-top:2rem;color:var(--soft);font-size:.65rem}
 
   /* ---------- formulario de petición ---------- */
-  .papel{width:min(100%,480px);margin:2.2rem auto 0;background:#fff;border-radius:6px;padding:22px 20px 18px;text-align:left;
-    box-shadow:0 10px 30px #0000001a,0 0 0 1px #0000000d;transform-origin:50% 100%}
-  .papel textarea{width:100%;border:0;outline:0;resize:none;font:500 1.55rem/1.35 "Caveat",cursive;color:var(--ink);background:
-    repeating-linear-gradient(transparent 0 2.05rem,#3a7bd522 2.05rem calc(2.05rem + 1px));min-height:8.4rem}
+  .papel{--papel:#fff3ae;--linea:#c9a20033;width:min(100%,480px);margin:2.2rem auto 0;text-align:left}
+  .hoja{position:relative;background:var(--papel);padding:22px 20px 14px;border-radius:3px;
+    box-shadow:0 12px 28px #00000024,0 2px 4px #0000001a;transition:background-color .45s ease}
+  .hoja::after{content:"";position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:0 0 3px 0;
+    background:linear-gradient(135deg,transparent 50%,#0000001f 50%,#ffffff66 70%,#ffffff22);transition:opacity .3s}
+  .hoja textarea{width:100%;border:0;outline:0;resize:none;font:500 1.55rem/1.35 "Caveat",cursive;color:var(--ink);
+    background:repeating-linear-gradient(transparent 0 2.05rem,var(--linea) 2.05rem calc(2.05rem + 1px));min-height:8.4rem;
+    transition:opacity .3s,filter .3s}
+  .papel.volando .hoja{visibility:hidden}
+  .papel.volando .controles{opacity:.35;pointer-events:none}
+  .controles{transition:opacity .3s}
+
+  /* origami: la misma hoja doblándose en avión */
+  .origami{position:absolute;z-index:60;pointer-events:none;transform-origin:50% 50%;will-change:transform,clip-path;
+    filter:drop-shadow(0 10px 12px #00000038) drop-shadow(0 0 1px #00000040)}
+  .origami .cara{position:absolute;inset:0;background:var(--papel)}
+  .origami .pliegue{position:absolute;inset:0;opacity:0;background:var(--sombra)}
+  .origami .lomo{position:absolute;inset:0;opacity:0;
+    background:linear-gradient(90deg,transparent 47%,#00000026 49.5%,#ffffff55 50.5%,transparent 53%)}
+  .chispa{position:absolute;z-index:59;width:8px;height:8px;border-radius:50%;pointer-events:none;background:var(--c,#f5c935)}
   .fila{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
   .colores{display:flex;gap:8px}
   .colores button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0002;cursor:pointer;transition:transform .2s}
@@ -112,11 +128,9 @@
   .enviar:disabled{opacity:.5;cursor:default}
   .msg{min-height:1.4em;margin-top:10px;text-align:center;font-size:.95rem;color:var(--rojo)}
   .msg.ok{color:var(--verde)}
-  .papel.doblar{animation:doblar .55s cubic-bezier(.6,0,.8,.4) forwards}
-  @keyframes doblar{60%{transform:scale(.55,.35) rotate(-6deg);opacity:1}100%{transform:scale(.1,.05) rotate(-20deg);opacity:0}}
 
   /* ---------- pizarra ---------- */
-  .pizarra-sec{min-height:auto;padding-top:6vh}
+  .pizarra-sec{min-height:auto;padding-top:4vh;padding-bottom:2vh}
   .board{width:min(100%,980px);margin:1.6rem auto 0;min-height:340px;padding:26px 20px;border-radius:10px;position:relative;
     display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 16px;align-items:start;
     background-color:#c8995f;
@@ -135,17 +149,53 @@
   @keyframes pegar{from{transform:scale(.2) rotate(25deg);opacity:0}to{transform:rotate(var(--rot,0deg));opacity:1}}
   #mas{margin-top:1.6rem}
 
-  /* ---------- avión y abrazo ---------- */
-  .avion{position:fixed;left:0;top:0;width:92px;z-index:60;pointer-events:none;filter:drop-shadow(0 8px 10px #0003)}
-  .abrazo{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:6vw;
-    background:#1d1b1acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .5s both}
-  .abrazo[hidden]{display:none}
-  .abrazo-card{text-align:center;animation:llegar 1s cubic-bezier(.2,.8,.2,1) both}
-  .abrazo img{width:min(72vw,340px);border-radius:22px;box-shadow:0 0 0 6px #ffffff14,0 0 90px #f5c93580}
-  .abrazo p{margin-top:1.2rem;color:#fff;font-size:1.9rem;line-height:1.2}
-  .abrazo.salir{animation:fadeout .6s forwards}
-  @keyframes llegar{from{transform:scale(.85) translateY(20px);opacity:0}}
-  @keyframes fadeout{to{opacity:0}}
+  /* ---------- Jesús abrazando la pizarra ---------- */
+  .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* La imagen de Jesús va detrás; la pizarra real encima del tablero dibujado; sus manos (la misma imagen recortada) por delante */
+  .escena{position:relative;width:min(100vw,1100px);margin:0;flex:none;aspect-ratio:4/3;container-type:inline-size;
+    transform-origin:50% 70%;opacity:0;transform:translateY(30px) scale(.97);transition:opacity 1.2s ease,transform 1.4s cubic-bezier(.2,.8,.2,1)}
+  .escena.on{opacity:1;transform:none;animation:respirar 6s ease-in-out 1.4s infinite}
+  @keyframes respirar{50%{transform:scale(1.008) translateY(-2px)}}
+  .jesus-img{position:absolute;inset:0;width:100%;height:100%;display:block;
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 90%,transparent),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 90%,transparent),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+  .calor{position:absolute;left:30%;top:10%;width:55%;height:60%;border-radius:50%;background:radial-gradient(circle,#f5c93566,transparent 65%);
+    filter:blur(20px);opacity:0;transition:opacity .8s}
+  .escena .board{position:absolute;z-index:2;left:16.4%;top:44%;width:70.9%;height:39.9%;margin:0;min-height:0;
+    border-width:2.1cqw;border-color:#6e4528 #5e3a21 #4e2f1a #5e3a21;border-radius:.5cqw;padding:2.6cqw 2cqw 2cqw;
+    grid-template-columns:repeat(auto-fill,minmax(max(64px,13cqw),1fr));gap:2.6cqw 1.6cqw;overflow-y:auto;overflow-x:hidden;
+    scrollbar-width:thin;scrollbar-color:#7a523088 transparent;box-shadow:inset 0 0 2.5cqw #0000004d,0 .6cqw 1.4cqw #00000040}
+  .mano{position:absolute;inset:0;z-index:3;pointer-events:none;background:url(img/jesus-abrazo.webp) 0 0/100% 100% no-repeat}
+  .mano-1{clip-path:polygon(38.13% 41.5%,55.63% 41.5%,55.31% 44.17%,54.13% 46.08%,52.38% 46.5%,51.88% 47.5%,50% 47.67%,49.25% 47.58%,48% 47.17%,46.88% 45.67%,45% 44.58%,42.5% 44%,40% 43.5%,38.13% 42.92%)}
+  .mano-2{clip-path:polygon(57.38% 76%,60.31% 76%,62.5% 77.25%,65% 77.92%,66.88% 79.17%,68.75% 80.58%,71.69% 81.25%,75.25% 78.58%,79.75% 75.58%,83.31% 73.83%,86% 71.42%,87.31% 69.67%,89.38% 69.17%,89.38% 85.83%,50% 85.83%,50.63% 84.25%,56.88% 82.67%,61.88% 80.5%,60.63% 79.58%,57.81% 77.92%)}
+  .escena .vacio{font-size:max(1rem,2.6cqw);padding:4cqw 0}
+  .escena .nota{font-size:max(.72rem,1.75cqw);min-height:max(56px,11cqw);padding:max(12px,2.2cqw) max(7px,1.2cqw) max(6px,1cqw);cursor:pointer}
+  .escena .nota p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .escena .nota time{font-size:max(.45rem,.75cqw);margin-top:.6cqw}
+  .escena .nota::before{width:max(30px,5.5cqw);height:max(10px,1.8cqw);top:max(-6px,-.9cqw)}
+  .escena .nota:hover{transform:rotate(var(--rot,0deg)) scale(1.06);z-index:2}
+  .corazon{position:absolute;z-index:1;left:62%;top:38%;width:6cqw;height:6cqw;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle,#fff6c8,#f5c935aa 40%,transparent 70%);opacity:0}
+  .mensaje-abrazo{margin-top:.6rem;font-size:1.7rem;min-height:2.2rem;opacity:0}
+  .mensaje-abrazo.ver{animation:mensaje 3.6s ease both}
+  @keyframes mensaje{0%{opacity:0;transform:translateY(10px)}12%,80%{opacity:1;transform:none}100%{opacity:0}}
+  /* el abrazo: Jesús aprieta la pizarra, brilla su corazón y suben corazoncitos */
+  .escena.abrazando{animation:abrazo 1.6s cubic-bezier(.4,0,.2,1)}
+  @keyframes abrazo{0%{transform:none}35%{transform:scale(.985,.97) translateY(4px)}60%{transform:scale(1.01) translateY(-3px)}100%{transform:none}}
+  .escena.abrazando .calor{opacity:1}
+  .escena.abrazando .corazon{animation:latido 1.3s ease-in-out 2}
+  @keyframes latido{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.4)}}
+  .corazoncito{position:absolute;z-index:4;pointer-events:none;color:#e0483e;font-size:max(14px,2.2cqw);opacity:0}
+  /* nota abierta en grande al tocarla */
+  .nota-grande{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:8vw;background:#1d1b1a73;
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .3s both}
+  .nota-grande[hidden]{display:none}
+  .nota-grande .nota{width:min(100%,380px);min-height:240px;font-size:1.9rem;padding:40px 26px 22px;cursor:default;
+    animation:abrir .45s cubic-bezier(.2,1.4,.4,1) both}
+  .nota-grande .nota p{display:block}
+  .nota-grande .nota time{font-size:.7rem;margin-top:18px}
+  @keyframes abrir{from{transform:scale(.3) rotate(8deg);opacity:0}}
+  .origami-texto{position:absolute;left:20px;right:20px;top:22px;font:500 1.55rem/1.35 "Caveat",cursive;color:var(--ink);overflow:hidden;
+    max-height:calc(100% - 30px);overflow-wrap:anywhere}
 
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.r,.hero h1 span,.hero .caps,.hero .sub,.scroll{opacity:1;transform:none}}
 </style>
@@ -232,28 +282,31 @@
   <h2 class="serif r d1" style="margin-top:1.2rem">Déjale tu petición<br>a <em>Jesús</em></h2>
   <p class="big r d2">Escribe lo que cargas. No pedimos tu nombre: nadie sabrá que fuiste tú.</p>
   <form id="f" class="papel r d3" autocomplete="off">
-    <textarea id="t" maxlength="280" rows="4" placeholder="Jesús, te pido por…" required></textarea>
-    <div class="fila"><div class="colores" id="cols" aria-label="color del papelito"></div><span id="cuenta" class="cuenta">0/280</span></div>
-    <label class="priv"><input type="checkbox" id="p"><span><b>Solo para Jesús</b> · no se mostrará en la pizarra</span></label>
-    <button id="enviar" class="enviar" type="submit">Enviar mi petición</button>
+    <div class="hoja" id="hoja"><textarea id="t" maxlength="280" rows="4" placeholder="Jesús, te pido por…" required></textarea></div>
+    <div class="controles">
+      <div class="fila"><div class="colores" id="cols" aria-label="color del papel"></div><span id="cuenta" class="cuenta">0/280</span></div>
+      <label class="priv"><input type="checkbox" id="p"><span><b>Solo para Jesús</b> · no se mostrará en la pizarra</span></label>
+      <button id="enviar" class="enviar" type="submit">Enviar mi petición</button>
+    </div>
     <p id="msg" class="msg" role="status"></p>
   </form>
 </section>
 
 <!-- 8. La pizarra -->
 <section id="pizarra" class="pizarra-sec">
-  <h2 class="serif r">Lo que hemos puesto<br>en <em>sus manos</em></h2>
-  <div id="board" class="board"><p class="vacio hand" id="vacio">Aquí irán llegando los papelitos ♥</p></div>
-  <button id="mas" class="clear" hidden>ver más</button>
-</section>
-
-<div id="abrazo" class="abrazo" hidden>
-  <div class="abrazo-card">
-    <img src="img/jesus.jpg" alt="Jesús recibiendo tu petición con cariño">
-    <p class="hand">Jesús ya tiene tu petición<br>en su corazón ♥</p>
+  <h2 class="solo-lector">Lo que hemos puesto en sus manos</h2>
+  <div class="escena" id="escena">
+    <div class="calor" aria-hidden="true"></div>
+    <img class="jesus-img" src="img/jesus-abrazo.webp" alt="Jesús abraza con cariño la pizarra donde están todas las peticiones" width="1600" height="1200">
+    <div class="corazon" id="corazon" aria-hidden="true"></div>
+    <div id="board" class="board"><p class="vacio hand" id="vacio">Aquí irán llegando los papelitos ♥</p></div>
+    <div class="mano mano-1" aria-hidden="true"></div>
+    <div class="mano mano-2" aria-hidden="true"></div>
   </div>
-</div>
-<img id="avion" class="avion" src="img/avion.png" alt="" hidden>
+  <p class="mensaje-abrazo hand" id="mensajeAbrazo" role="status"></p>
+  <button id="mas" class="clear" hidden>ver más papelitos</button>
+  <div class="nota-grande" id="notaGrande" hidden></div>
+</section>
 
 <footer>
   <span class="heart r" aria-hidden="true">♥</span>
@@ -317,7 +370,7 @@ const COLORES = { rojo:'#e0483e', naranja:'#f29a2e', amarillo:'#f5c935', verde:'
 const f = document.getElementById('f'), t = document.getElementById('t'), p = document.getElementById('p');
 const msg = document.getElementById('msg'), btn = document.getElementById('enviar'), cuenta = document.getElementById('cuenta');
 const board = document.getElementById('board'), vacio = document.getElementById('vacio'), mas = document.getElementById('mas');
-const abrazo = document.getElementById('abrazo'), avion = document.getElementById('avion');
+
 let colorSel = 'amarillo', maxId = 0, minId = Infinity;
 
 // colores del papelito
@@ -325,9 +378,16 @@ const cols = document.getElementById('cols');
 Object.entries(COLORES).forEach(([nombre, hex]) => {
   const b = document.createElement('button'); b.type = 'button'; b.style.background = hex; b.setAttribute('aria-label', nombre);
   if (nombre === colorSel) b.classList.add('sel');
-  b.onclick = () => { colorSel = nombre; cols.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
+  b.onclick = () => { colorSel = nombre; cols.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pintarPapel(); };
   cols.appendChild(b);
 });
+// el papel toma el color elegido (mismos tonos que las notas de la pizarra)
+const PASTEL = { rojo:'#ffd3cd', naranja:'#ffe2c2', amarillo:'#fff3ae', verde:'#d5f1da', azul:'#d4e5fb', morado:'#e7dbf8' };
+function pintarPapel() {
+  f.style.setProperty('--papel', PASTEL[colorSel]);
+  f.style.setProperty('--linea', COLORES[colorSel] + '40');
+}
+pintarPapel();
 t.addEventListener('input', () => { cuenta.textContent = t.value.length + '/280'; msg.textContent = ''; });
 
 // ----- pizarra -----
@@ -369,6 +429,18 @@ async function nuevas(destacar) {
     if (minId === Infinity) minId = Math.min(...filas.map(r => r.id));
   } catch (e) {}
 }
+// tocar una nota la abre en grande
+const grande = document.getElementById('notaGrande');
+board.addEventListener('click', e => {
+  const n = e.target.closest('.nota'); if (!n || n.style.visibility === 'hidden') return;
+  const c = n.cloneNode(true); c.classList.remove('nueva'); c.style.setProperty('--rot', '-1.5deg');
+  grande.replaceChildren(c); grande.hidden = false;
+});
+grande.addEventListener('click', () => { grande.hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') grande.hidden = true; });
+new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); ob.disconnect(); } }), { threshold: .15 })
+  .observe(document.getElementById('escena'));
+
 mas.onclick = async () => {
   const filas = await traer('id=lt.' + minId + '&limit=48').catch(() => []);
   filas.forEach(r => board.appendChild(nota(r)));
@@ -380,26 +452,176 @@ setInterval(() => nuevas(true), 20000);
 
 // ----- enviar -----
 const espera = ms => new Promise(r => setTimeout(r, ms));
-async function volarAvion() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.getElementById('pizarra').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  await espera(750);
-  const b = board.getBoundingClientRect(), W = innerWidth, Hh = innerHeight;
-  const fx = b.left + 60, fy = Math.max(b.top + 60, 80);
-  avion.hidden = false;
-  await avion.animate([
-    { transform: `translate(${W + 40}px, ${Hh * .8}px) scaleX(-1) rotate(-20deg) scale(.7)` },
-    { transform: `translate(${W * .55}px, ${Hh * .2}px) scaleX(-1) rotate(-5deg) scale(1)`, offset: .45 },
-    { transform: `translate(${(W * .55 + fx) / 2}px, ${fy * .7}px) scaleX(-1) rotate(15deg) scale(.85)`, offset: .72 },
-    { transform: `translate(${fx}px, ${fy}px) scaleX(-1) rotate(35deg) scale(.5)`, opacity: 1, offset: .95 },
-    { transform: `translate(${fx}px, ${fy}px) scaleX(-1) rotate(35deg) scale(.3)`, opacity: 0 }
-  ], { duration: 1900, easing: 'ease-in-out' }).finished;
-  avion.hidden = true;
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Formas de la hoja mientras se dobla (7 puntos, en % de la hoja). El último es el avión visto desde arriba.
+const FORMA = {
+  hoja:     [[0,100],[0,0],[50,0],[100,0],[100,100],[50,100],[50,100]],
+  esquinas: [[0,100],[0,40],[50,0],[100,40],[100,100],[50,100],[50,100]],
+  dardo:    [[22,100],[22,50],[50,0],[78,50],[78,100],[50,100],[50,100]],
+  avion:    [[3,92],[27,46],[50,0],[73,46],[97,92],[55,100],[45,100]]
+};
+const SOLAPA = { // las esquinas dobladas (sombreadas)
+  hoja:     [[0,0],[0,0],[0,0]],
+  esquinas: [[0,40],[50,0],[50,46]],
+  dardo:    [[22,50],[50,0],[50,64]],
+  avion:    [[27,46],[50,0],[50,60]]
+};
+const poly = pts => 'polygon(' + pts.map(([x, y]) => x + '% ' + y + '%').join(',') + ')';
+const espejo = pts => pts.map(([x, y]) => [100 - x, y]);
+
+function crearOrigami() {
+  const hoja = document.getElementById('hoja'), r = hoja.getBoundingClientRect();
+  const o = document.createElement('div'); o.className = 'origami';
+  Object.assign(o.style, { left: r.left + scrollX + 'px', top: r.top + scrollY + 'px', width: r.width + 'px', height: r.height + 'px',
+    clipPath: poly(FORMA.hoja) });
+  o.style.setProperty('--papel', PASTEL[colorSel]);
+  o.style.setProperty('--sombra', 'linear-gradient(160deg,' + COLORES[colorSel] + '55,' + COLORES[colorSel] + '22)');
+  o.innerHTML = '<div class="cara"></div><div class="pliegue"></div><div class="pliegue"></div><div class="lomo"></div>';
+  const tx = document.createElement('div'); tx.className = 'origami-texto'; tx.textContent = t.value; o.appendChild(tx);
+  document.body.appendChild(o);
+  return { o, w: r.width, h: r.height, cx: r.left + scrollX + r.width / 2, cy: r.top + scrollY + r.height / 2 };
 }
-async function mostrarAbrazo() {
-  abrazo.hidden = false; abrazo.classList.remove('salir');
-  await Promise.race([espera(3200), new Promise(r => abrazo.addEventListener('click', r, { once: true }))]);
-  abrazo.classList.add('salir'); await espera(600); abrazo.hidden = true;
+
+async function doblar(av) {
+  const { o } = av, [pl1, pl2] = o.querySelectorAll('.pliegue'), lomo = o.querySelector('.lomo'), tx = o.querySelector('.origami-texto');
+  const pasos = ['hoja', 'esquinas', 'dardo', 'avion'];
+  const sx = Math.min(1, 96 / av.w), sy = Math.min(1, 118 / av.h);
+  tx.animate([{ opacity: 1 }, { opacity: 0, filter: 'blur(2px)' }], { duration: 380, fill: 'forwards' });
+  for (let i = 1; i < pasos.length; i++) {
+    const de = pasos[i - 1], a = pasos[i], dur = 720, ease = 'cubic-bezier(.5,0,.3,1)';
+    const fin = i === 3;
+    o.animate([
+      { clipPath: poly(FORMA[de]), transform: i === 1 ? 'none' : `perspective(900px) rotateX(${i === 3 ? 0 : 0}deg) scale(${1 - (i - 1) * .06})` },
+      { clipPath: poly(FORMA[a]), transform: fin ? `scale(${sx},${sy}) rotate(0deg)` : `perspective(900px) rotateX(14deg) scale(${1 - i * .06})`, offset: 1 }
+    ], { duration: dur, easing: ease, fill: 'forwards' });
+    pl1.animate([{ clipPath: poly(SOLAPA[de]), opacity: i === 1 ? 0 : 1 }, { clipPath: poly(SOLAPA[a]), opacity: 1 }], { duration: dur, easing: ease, fill: 'forwards' });
+    pl2.animate([{ clipPath: poly(espejo(SOLAPA[de])), opacity: i === 1 ? 0 : 1 }, { clipPath: poly(espejo(SOLAPA[a])), opacity: 1 }], { duration: dur, easing: ease, fill: 'forwards' });
+    if (fin) lomo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, fill: 'forwards' });
+    await espera(dur + 90);
+  }
+  o.getAnimations().forEach(a => { a.commitStyles?.(); a.cancel(); });
+  o.style.clipPath = poly(FORMA.avion); o.style.transform = `scale(${sx},${sy})`;
+  av.sx = sx; av.sy = sy;
+  // pequeño "salto" antes de despegar
+  await o.animate([{ transform: `scale(${sx},${sy})` }, { transform: `translateY(8px) scale(${sx * 1.04},${sy * .96})` }, { transform: `translateY(-6px) scale(${sx},${sy})` }],
+    { duration: 380, easing: 'ease-in-out' }).finished;
+}
+
+// Ruta con maniobras: despegue, rizo completo y picada en "S" hasta el destino. La pantalla sigue al avión.
+function ruta(av, T) {
+  const W = innerWidth, borde = 46, cl = x => Math.max(borde, Math.min(W - borde, x));
+  const P0 = { x: av.cx, y: av.cy - 6 };
+  const R = Math.max(55, Math.min(105, W * .16));
+  const P1 = { x: cl(P0.x + Math.min(200, W * .24)), y: P0.y - 150 };
+  const C = { x: P1.x, y: P1.y - R };
+  const c1 = { x: cl(P1.x + W * .3), y: P1.y + 120 }, c2 = { x: cl(T.x - W * .35), y: T.y - 260 };
+  const bez = (a, b, c, d, u) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; };
+  return t => {
+    if (t < .2) { const u = t / .2, q = { x: P0.x, y: P0.y - 130 }; // despegue curvo
+      return { x: (1 - u) ** 2 * P0.x + 2 * (1 - u) * u * q.x + u * u * P1.x, y: (1 - u) ** 2 * P0.y + 2 * (1 - u) * u * q.y + u * u * P1.y }; }
+    if (t < .46) { const u = (t - .2) / .26, f = Math.PI / 2 - u * Math.PI * 2; // rizo
+      return { x: C.x + R * Math.cos(f), y: C.y + R * Math.sin(f) }; }
+    const u = (t - .46) / .54; // picada en S
+    return { x: bez(P1.x, c1.x, c2.x, T.x, u), y: bez(P1.y, c1.y, c2.y, T.y, u) };
+  };
+}
+
+function volar(av, T) {
+  return new Promise(listo => {
+    const camino = ruta(av, T), dur = 5200, raiz = document.documentElement, antes = raiz.style.scrollBehavior;
+    raiz.style.scrollBehavior = 'auto';
+    const t0 = performance.now(), suave = t => t < .82 ? t * .94 / .82 : .94 + (1 - (1 - (t - .82) / .18) ** 2) * .06;
+    let rot = 0;
+    (function cuadro(ahora) {
+      const t = Math.min(1, (ahora - t0) / dur), e = suave(t);
+      const p = camino(e), q = camino(Math.min(1, e + .004));
+      if (Math.hypot(q.x - p.x, q.y - p.y) > .01) rot = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 90;
+      const banco = Math.sin(e * Math.PI * 6) * 10; // se mece un poquito
+      av.o.style.transform = `translate(${p.x - av.cx}px,${p.y - av.cy}px) rotate(${rot}deg) rotateY(${banco}deg) scale(${av.sx},${av.sy})`;
+      scrollTo(0, p.y - innerHeight * .45);
+      if (Math.random() < .35) estela(p.x, p.y);
+      if (t < 1) requestAnimationFrame(cuadro); else { raiz.style.scrollBehavior = antes; av.rot = rot; listo(); }
+    })(t0);
+  });
+}
+function estela(x, y) {
+  const s = document.createElement('span'); s.className = 'chispa';
+  s.style.left = x - 4 + 'px'; s.style.top = y - 4 + 'px'; s.style.setProperty('--c', COLORES[colorSel] + '88');
+  document.body.appendChild(s);
+  s.animate([{ transform: 'scale(1)', opacity: .8 }, { transform: `translate(${(Math.random() - .5) * 20}px,${10 + Math.random() * 14}px) scale(.2)`, opacity: 0 }],
+    { duration: 700, easing: 'ease-out' }).finished.then(() => s.remove());
+}
+function brillo(x, y, n = 14) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span'); s.className = 'chispa';
+    s.style.left = x - 4 + 'px'; s.style.top = y - 4 + 'px'; s.style.setProperty('--c', i % 2 ? '#f5c935' : COLORES[colorSel]);
+    document.body.appendChild(s);
+    const a = i / n * Math.PI * 2, d = 40 + Math.random() * 40;
+    s.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)`, opacity: 0 }],
+      { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => s.remove());
+  }
+}
+
+// Al llegar: si es pública se desdobla y se vuelve nota; si es privada entra al corazón de Jesús.
+async function aterrizar(av, T, hueco) {
+  const { o } = av;
+  if (hueco) {
+    const nw = hueco.offsetWidth, nh = hueco.offsetHeight;
+    o.querySelectorAll('.pliegue,.lomo').forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' }));
+    await o.animate([
+      { clipPath: poly(FORMA.avion), transform: `translate(${T.x - av.cx}px,${T.y - av.cy}px) rotate(${av.rot}deg) scale(${av.sx},${av.sy})` },
+      { clipPath: poly(FORMA.hoja), transform: `translate(${T.x - av.cx}px,${T.y - av.cy}px) rotate(${(hueco.dataset.rot || 0)}deg) scale(${nw / av.w},${nh / av.h})` }
+    ], { duration: 520, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' }).finished;
+  } else {
+    await o.animate([
+      { transform: `translate(${T.x - av.cx}px,${T.y - av.cy}px) rotate(${av.rot}deg) scale(${av.sx},${av.sy})`, opacity: 1 },
+      { transform: `translate(${T.x - av.cx}px,${T.y - av.cy}px) rotate(${av.rot + 180}deg) scale(0)`, opacity: 0 }
+    ], { duration: 500, easing: 'ease-in', fill: 'forwards' }).finished;
+    brillo(T.x, T.y, 18);
+  }
+}
+
+// Jesús abraza la pizarra (la escena se anima con la clase .abrazando)
+async function abrazar(texto) {
+  const esc = document.getElementById('escena');
+  esc.classList.remove('abrazando'); void esc.offsetWidth; esc.classList.add('abrazando');
+  for (let i = 0; i < 9; i++) setTimeout(() => {
+    const c = document.createElement('span'); c.className = 'corazoncito'; c.textContent = '♥';
+    c.style.left = (30 + Math.random() * 45) + '%'; c.style.top = (40 + Math.random() * 30) + '%';
+    if (i % 3 === 1) c.style.color = '#f5c935';
+    esc.appendChild(c);
+    c.animate([{ opacity: 0, transform: 'translateY(0) scale(.5)' }, { opacity: 1, offset: .2 },
+      { opacity: 0, transform: 'translate(' + ((Math.random() - .5) * 60) + 'px,-' + (90 + Math.random() * 80) + 'px) scale(1.2)' }],
+      { duration: 1800, easing: 'ease-out' }).finished.then(() => c.remove());
+  }, 250 + i * 140);
+  const m = document.getElementById('mensajeAbrazo'); m.textContent = texto;
+  m.classList.remove('ver'); void m.offsetWidth; m.classList.add('ver');
+  await espera(2600);
+  esc.classList.remove('abrazando');
+}
+
+async function enviarConAnimacion(privada) {
+  if (sinMovimiento) { if (!privada) await nuevas(true); return; }
+  const av = crearOrigami();
+  f.classList.add('volando');
+  await doblar(av);
+  let T, hueco = null;
+  if (privada) {
+    const c = document.getElementById('corazon').getBoundingClientRect();
+    T = { x: c.left + c.width / 2 + scrollX, y: c.top + c.height / 2 + scrollY };
+  } else {
+    vacio.isConnected && vacio.remove();
+    hueco = document.createElement('article'); hueco.className = 'nota c-' + colorSel; hueco.style.visibility = 'hidden';
+    hueco.innerHTML = '<p>&nbsp;</p><time>&nbsp;</time>'; board.prepend(hueco);
+    const h = hueco.getBoundingClientRect();
+    T = { x: h.left + h.width / 2 + scrollX, y: h.top + h.height / 2 + scrollY };
+  }
+  await volar(av, T);
+  await aterrizar(av, T, hueco);
+  if (hueco) { await nuevas(false); hueco.remove(); }
+  av.o.remove();
+  await abrazar(privada ? 'Tu petición quedó solo entre tú y Jesús ♥' : 'Jesús ya tiene tu petición en su corazón ♥');
 }
 
 f.addEventListener('submit', async e => {
@@ -421,12 +643,8 @@ f.addEventListener('submit', async e => {
   }
   localStorage.setItem('ultimaPeticion', Date.now());
   const privada = p.checked;
-  f.classList.add('doblar');
-  await espera(500);
-  await volarAvion();
-  await mostrarAbrazo();
-  if (!privada) await nuevas(true);
-  f.reset(); cuenta.textContent = '0/280'; f.classList.remove('doblar'); btn.disabled = false;
+  await enviarConAnimacion(privada);
+  f.reset(); cuenta.textContent = '0/280'; f.classList.remove('volando'); btn.disabled = false;
   msg.className = 'msg ok';
   msg.textContent = privada ? 'Tu petición quedó solo entre tú y Jesús ♥' : 'Tu papelito ya está en la pizarra ♥';
 });
